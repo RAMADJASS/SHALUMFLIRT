@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Aider SHALUM à Flirter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ocean-dark: #072d44;
+            --ocean-light: #134e5e;
+            --sunset-gold: #fbbf24;
+            --sunset-glow: rgba(251, 191, 36, 0.15);
+            --text-main: #f8fafc;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, var(--ocean-light), var(--ocean-dark));
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Effet de vagues en arrière-plan */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            z-index: -1;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png');
+            opacity: 0.05;
+        }
+
+        .main-container {
+            max-width: 480px;
+            margin: auto;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .app-header h1 {
+            font-weight: 800;
+            font-size: 28px;
+            background: linear-gradient(to right, #fff, var(--sunset-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .card-navigator {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 40px;
+            backdrop-filter: blur(25px);
+            padding: 35px 25px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Décoration jaune subtile */
+        .card-navigator::after {
+            content: "";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: var(--sunset-glow);
+            filter: blur(40px);
+            border-radius: 50%;
+        }
+
+        .q-display {
+            font-size: 21px;
+            font-weight: 300;
+            min-height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            line-height: 1.6;
+            color: #e2e8f0;
+            font-style: italic;
+        }
+
+        .category-pill {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: rgba(255,255,255,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 4px;
+        }
+
+        .category-pill.active {
+            background: var(--sunset-gold);
+            color: var(--ocean-dark);
+            border-color: var(--sunset-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px var(--sunset-glow);
+        }
+
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-circle:hover {
+            background: rgba(255,255,255,0.2);
+            color: var(--sunset-gold);
+        }
+
+        .btn-random {
+            flex-grow: 1;
+            background: transparent;
+            border: 1px solid var(--sunset-gold);
+            color: var(--sunset-gold);
+            border-radius: 30px;
+            padding: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-random:hover {
+            background: var(--sunset-gold);
+            color: var(--ocean-dark);
+        }
+
+        .counter-badge {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--sunset-gold);
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="app-header text-center mb-4">
+        <h1>Aider SHALUM GBEWEZOUN à Flirter</h1>
+        <p class="small opacity-50">L'assistant ultime pour briser la glace</p>
+    </div>
+
+    <div class="card-navigator">
+        <div class="d-flex flex-wrap justify-content-center mb-4">
+            <button class="category-pill active" onclick="setCat('fun', this)">😄 Fun</button>
+            <button class="category-pill" onclick="setCat('flirt', this)">❤️ Flirt</button>
+            <button class="category-pill" onclick="setCat('hot', this)">🔥 Hot</button>
+            <button class="category-pill" onclick="setCat('deep', this)">🤔 Deep</button>
+        </div>
+
+        <div class="text-center">
+            <div class="counter-badge" id="counter">Question 1 / 40</div>
+            <div id="question" class="q-display">
+                Prêt à faire sensation, SHALUM ? Choisis une catégorie.
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn-circle" onclick="prev()">⇠</button>
+            <button class="btn-random" onclick="shuffle()">Question au hasard</button>
+            <button class="btn-circle" onclick="next()">⇢</button>
+        </div>
+    </div>
+    
+    <div class="text-center mt-4">
+        <p class="small opacity-50">Designé pour le succès de SHALUM GBEWEZOUN par RAMANDAN ADJASSA</p>
+    </div>
+</div>
+
+<script>
+// Les 40 questions par catégorie (même base que précédemment mais avec la nouvelle logique UI)
+const db = {
+    fun: [
+        "C'est quoi la chose la plus bizarre que tu faisais quand tu étais enfant ?",
+        "Si tu pouvais créer une loi que tout le monde doit suivre, ce serait quoi ?",
+        "Quelle est ta pire histoire de honte en public, celle qui te fait encore rire ?",
+        "Si tu devais vivre dans un film ou une série, tu choisirais lequel ?",
+        "Tu préfères gagner 10 millions au loto ou redevenir enfant avec tout ce que tu sais déjà ?",
+        "Quel est l'achat le plus inutile mais génial que tu as fait dans ta vie ?",
+        "Si on te donnait un billet d'avion là, tout de suite, tu irais où sans réfléchir ?",
+        "C'est quoi la combinaison de nourriture la plus bizarre que tu adores manger ?",
+        "Quel talent complètement inutile possèdes-tu et dont tu es fier(e) ?",
+        "Si tu étais un animal pendant 24h, tu aimerais être quoi et pourquoi ?",
+        "C'est quoi la pire chanson au monde que tu connais par cœur ?",
+        "Quelle est la dernière recherche Google dont tu as un peu honte ?",
+        "Si tu pouvais échanger ta vie avec une célébrité pour une semaine, qui choisirais-tu ?",
+        "C'est quoi le truc le plus fou que tu as sur ta 'bucket list' ?",
+        "Tu es plutôt du genre à arriver 15 minutes en avance ou 15 minutes en retard ?",
+        "Quel était ton premier pseudo sur internet quand tu étais plus jeune ?",
+        "Quelle est la chose la plus stupide dans laquelle tu croyais dur comme fer enfant ?",
+        "Si tu avais un super-pouvoir, mais qu'il ne servait à rien, ce serait quoi ?",
+        "C'est quoi ta technique secrète pour arrêter un fou rire au mauvais moment ?",
+        "Si tu gagnais une vie éternelle, tu passerais ton temps à faire quoi ?",
+        "Quel est le métier que tu voulais faire quand tu avais 6 ans ?",
+        "Tu préfères vivre sans internet ou sans douche pendant une semaine ?",
+        "Quel est le vêtement le plus moche de ton armoire que tu refuses de jeter ?",
+        "C'est quoi ta danse préférée quand personne ne te regarde ?",
+        "Quel est l'objet le plus étrange que tu possèdes dans ta chambre ?",
+        "Si tu pouvais parler à n'importe quel animal, lequel choisirais-tu ?",
+        "Quelle est la pire coupe de cheveux que tu as eue dans ta vie ?",
+        "C'est quoi le plat que tu cuisines le mieux (ou le moins mal) ?",
+        "Si tu devais participer à une émission de télé-réalité, ce serait laquelle ?",
+        "Quel est le dernier rêve complètement fou dont tu te souviens ?",
+        "Tu préfères avoir des pieds à la place des mains ou des mains à la place des pieds ?",
+        "Quel est le nom de groupe de rock que tu inventerais maintenant ?",
+        "C'est quoi ton plaisir coupable ultime le dimanche après-midi ?",
+        "Si tu pouvais arrêter le temps pendant une heure par jour, tu ferais quoi ?",
+        "Quel est l'emoji que tu utilises beaucoup trop souvent ?",
+        "Tu es plutôt équipe 'Pizza avec ananas' ou tu trouves ça criminel ?",
+        "Quelle est la chose la plus courageuse (ou inconsciente) que tu as faite ?",
+        "Si tu devais renommer ta ville, tu l'appellerais comment ?",
+        "Quel est le bruit que tu détestes le plus au monde ?",
+        "C'est quoi le dernier film qui t'a fait pleurer de rire ?"
+    ],
+    flirt: [
+        "Qu'est-ce qui t'a attiré en premier quand tu m'as vu(e) la toute première fois ?",
+        "Pour toi, c'est quoi le rendez-vous parfait : une soirée chic ou un truc improvisé ?",
+        "Quelle est la première chose que tu regardes chez quelqu'un pour savoir s'il te plaît ?",
+        "Est-ce que tu es du genre à envoyer le premier message ou tu préfères attendre ?",
+        "C'est quoi ton plus gros 'red flag', le truc qui te refroidit instantanément ?",
+        "Si je te proposais de partir en week-end demain soir, tu dirais oui direct ?",
+        "Tu es plutôt baisers doux et romantiques ou passionnés et intenses ?",
+        "Quel est le meilleur compliment que l'on puisse te faire sur ta personnalité ?",
+        "Est-ce que tu crois au coup de foudre, ou tu penses que l'amour se construit ?",
+        "Quelle est la chanson qui te fait immédiatement penser à quelqu'un que tu aimes ?",
+        "Tu préfères qu'on te tienne la main en public ou tu es plutôt discret(e) ?",
+        "Qu'est-ce qui te fait rougir à tous les coups, même si tu essaies de le cacher ?",
+        "Si on devait rester coincés dans un ascenseur, on ferait quoi pour s'occuper ?",
+        "Tu es plutôt team câlin du matin ou câlin du soir avant de dormir ?",
+        "Quelle est la tenue qui te donne le plus confiance en toi quand tu sors ?",
+        "C'est quoi le truc le plus romantique que quelqu'un ait jamais fait pour toi ?",
+        "Si tu pouvais lire dans mes pensées là tout de suite, tu aimerais savoir quoi ?",
+        "Tu préfères les regards mystérieux ou les sourires qui disent tout ?",
+        "Est-ce que tu caches souvent tes sentiments quand quelqu'un te plaît vraiment ?",
+        "C'est quoi ton parfum préféré, celui qui te fait craquer chez les autres ?",
+        "Si on faisait un concours de regards, tu penses que tu tiendrais combien de temps ?",
+        "Tu es du genre jaloux(se) ou tu laisses beaucoup de liberté à l'autre ?",
+        "Qu'est-ce qui te fait sourire sans raison quand tu penses à moi ?",
+        "Tu préfères qu'on t'offre des fleurs, du chocolat ou une lettre écrite à la main ?",
+        "Quelle est ta vision d'un couple parfait en seulement trois mots ?",
+        "Est-ce que tu aimes les surprises ou tu détestes ne pas savoir ce qui arrive ?",
+        "C'est quoi le petit détail physique que tu trouves craquant chez quelqu'un ?",
+        "Si on devait cuisiner ensemble ce soir, tu serais le chef ou l'assistant ?",
+        "Tu te considères comme quelqu'un de facile à séduire ou c'est un défi ?",
+        "Quel est l'endroit le plus insolite où tu aimerais aller en rendez-vous ?",
+        "Est-ce que tu as déjà eu un crush sur quelqu'un juste en entendant sa voix ?",
+        "Tu préfères un baiser sous la pluie comme dans les films ou au coucher du soleil ?",
+        "Quelle est la première chose que tu ferais si on était seuls sur une île ?",
+        "Tu es plutôt branché(e) grande passion destructrice ou amour calme et stable ?",
+        "C'est quoi le mot ou la phrase qui te fait craquer à coup sûr ?",
+        "Est-ce que tu crois que deux personnes peuvent être destinées l'une à l'autre ?",
+        "Si tu devais me décrire en un seul adjectif, tu choisirais lequel ?",
+        "Qu'est-ce que tu n'as jamais osé dire à quelqu'un qui te plaisait ?",
+        "Tu aimes qu'on te taquine ou tu prends tout au sérieux ?",
+        "C'est quoi la plus belle preuve d'amour qu'on puisse donner selon toi ?"
+    ],
+    hot: [
+        "Quelle est la partie de ton corps que tu trouves la plus sensuelle ?",
+        "Tu es plutôt du genre à prendre les devants ou tu préfères te laisser guider ?",
+        "C'est quoi ton plus grand fantasme, celui que tu n'as presque jamais avoué ?",
+        "Est-ce que tu aimes qu'on te parle à l'oreille pendant un moment intime ?",
+        "Tu préfères faire l'amour avec la lumière allumée ou dans le noir total ?",
+        "Quel est l'endroit le plus fou ou risqué où tu l'as déjà fait ?",
+        "Qu'est-ce qui te fait perdre ton sérieux et tes moyens instantanément ?",
+        "Tu es plutôt branché(e) lingerie fine ou tu préfères le naturel total ?",
+        "Est-ce que tu aimes les jeux de mains ou tu préfères qu'on reste classique ?",
+        "C'est quoi le film ou la scène de film qui t'excite le plus ?",
+        "Tu es plutôt douceur infinie ou une intensité un peu plus sauvage ?",
+        "Quelle est l'odeur ou le parfum qui te rend complètement dingue ?",
+        "Est-ce que tu aimes qu'on te tire un peu les cheveux ou qu'on te morde ?",
+        "Tu préfères les préliminaires qui durent des heures ou aller droit au but ?",
+        "Quelle est ta tenue préférée pour dormir (ou ne pas dormir) ?",
+        "Si tu pouvais me voir porter n'importe quoi là maintenant, ce serait quoi ?",
+        "Est-ce que tu aimes qu'on te regarde dans les yeux pendant l'acte ?",
+        "Qu'est-ce que tu penses du 'dirty talk' ? Ça te plaît ou ça te gêne ?",
+        "Si on devait essayer quelque chose de nouveau ce soir, tu proposerais quoi ?",
+        "Tu es plutôt branché(e) douche à deux ou c'est trop compliqué pour toi ?",
+        "C'est quoi la chose la plus audacieuse que tu aies jamais faite au lit ?",
+        "Qu'est-ce qui te fait vibrer au sens propre comme au sens figuré ?",
+        "Tu préfères être embrassé(e) dans le cou ou dans le bas du dos ?",
+        "Est-ce que tu aimes qu'on te domine un peu ou tu préfères avoir le contrôle ?",
+        "C'est quoi le moment de la journée où tu as le plus envie de moi ?",
+        "Quelle est la zone érogène secrète chez toi que personne ne connaît ?",
+        "Tu es plutôt massage à l'huile sensuel ou étreinte rapide et efficace ?",
+        "Est-ce que tu as déjà eu une pensée coquine en pleine journée de travail ?",
+        "Qu'est-ce qui t'excite le plus : le toucher, la voix ou le regard ?",
+        "Si tu devais décrire ta vie sexuelle avec un titre de film, ce serait quoi ?",
+        "Tu préfères les matins câlins ou les nuits blanches passionnées ?",
+        "Est-ce que tu es du genre à être très bruyant(e) ou très silencieux(se) ?",
+        "Quel est l'accessoire ou le petit plus qui change tout pour toi ?",
+        "Tu aimes qu'on te surprenne dans un endroit où on ne devrait pas ?",
+        "Quelle est la chose la plus sexy que quelqu'un puisse faire sans le vouloir ?",
+        "Tu es plutôt du genre à rester collé(e) après ou tu as besoin d'espace ?",
+        "C'est quoi ton avis sur les miroirs dans une chambre à coucher ?",
+        "Si on faisait un jeu de rôle ce soir, tu aimerais incarner quel personnage ?",
+        "Quelle est la température idéale pour toi quand les choses chauffent ?",
+        "Qu'est-ce qui te fait dire 'encore' sans même réfléchir ?"
+    ],
+    deep: [
+        "Quelle est la chose qui te rend vraiment fier(e) de ton parcours jusqu'ici ?",
+        "Si tu pouvais changer une seule décision dans ton passé, ce serait laquelle ?",
+        "Qu'est-ce qui t'empêche de dormir la nuit quand tu as la tête pleine ?",
+        "Quelle est ta définition personnelle d'une vie réussie et épanouie ?",
+        "Si tu mourais demain, quel serait ton plus grand regret de ne pas avoir fait ?",
+        "Est-ce que tu crois que les gens peuvent vraiment changer en profondeur ?",
+        "Quelle est la leçon la plus dure que la vie t'a apprise jusqu'à présent ?",
+        "Qu'est-ce qui te fait te sentir vraiment vivant(e) et utile dans ce monde ?",
+        "Tu es plutôt guidé(e) par ta raison ou par tes émotions les plus fortes ?",
+        "Quelle est la personne qui a eu le plus d'influence sur qui tu es aujourd'hui ?",
+        "C'est quoi la solitude pour toi : un besoin nécessaire ou une peur ?",
+        "Quelle est ta plus grande insécurité, celle que tu montres rarement ?",
+        "Si tu pouvais poser une seule question sur ton futur, tu demanderais quoi ?",
+        "Qu'est-ce qui te donne la force de te lever les jours où ça ne va pas ?",
+        "Est-ce que tu penses que l'on peut tout pardonner par amour ?",
+        "Quelle est la trace que tu aimerais laisser derrière toi sur cette terre ?",
+        "Tu te sens plus en paix quand tu es seul(e) ou entouré(e) de monde ?",
+        "Qu'est-ce qui t'effraie le plus quand tu penses à l'avenir ?",
+        "Est-ce que tu es vraiment toi-même avec les autres, ou tu portes un masque ?",
+        "C'est quoi pour toi une amitié sincère et durable ?",
+        "Si tu pouvais revivre un seul moment de ta vie, ce serait lequel ?",
+        "Qu'est-ce qui te fait pleurer à coup sûr, que ce soit de joie ou de tristesse ?",
+        "Quelle est la valeur la plus importante que tu aimerais transmettre à tes enfants ?",
+        "Est-ce que tu crois en une forme de destin ou on est les seuls maîtres de notre vie ?",
+        "Qu'est-ce qui te rend le plus vulnérable face à quelqu'un d'autre ?",
+        "Si tu avais tout l'argent du monde, tu passerais tes journées à faire quoi ?",
+        "Quel est le rêve que tu as abandonné et que tu regrettes un peu ?",
+        "Comment est-ce que tu définis la liberté aujourd'hui ?",
+        "Quelle est la plus grande peur que tu as réussi à surmonter ?",
+        "Est-ce que tu penses que l'humain est foncièrement bon ou mauvais ?",
+        "C'est quoi pour toi le secret d'un bonheur simple et quotidien ?",
+        "Quelle est la question que tu te poses le plus souvent à propos de toi ?",
+        "Si tu devais résumer ta philosophie de vie en une seule phrase ?",
+        "Qu'est-ce qui te met le plus en colère dans la société actuelle ?",
+        "Quelle est la rencontre qui a changé le cours de ta vie ?",
+        "Est-ce que tu as peur de vieillir, ou tu vois ça comme une aventure ?",
+        "C'est quoi le plus beau cadeau (non matériel) qu'on puisse te faire ?",
+        "Qu'est-ce que tu as appris sur toi-même au cours de la dernière année ?",
+        "Est-ce que tu penses que l'âme sœur existe vraiment pour tout le monde ?",
+        "Si tu pouvais parler à ton 'moi' enfant, tu lui donnerais quel conseil ?"
+    ]
+};
+
+let category = "fun";
+let index = 0;
+
+function setCat(c, el){
+    category = c;
+    index = Math.floor(Math.random() * db[c].length);
+    document.querySelectorAll('.category-pill').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    show();
+}
+
+function show(){
+    const qEl = document.getElementById("question");
+    const countEl = document.getElementById("counter");
+    qEl.style.opacity = "0";
+    qEl.style.filter = "blur(5px)";
+    
+    setTimeout(() => {
+        qEl.innerText = db[category][index];
+        countEl.innerText = `Question ${index + 1} / ${db[category].length}`;
+        qEl.style.opacity = "1";
+        qEl.style.filter = "blur(0)";
+    }, 250);
+}
+
+function next(){
+    index = (index + 1) % db[category].length;
+    show();
+}
+
+function prev(){
+    index = (index - 1 + db[category].length) % db[category].length;
+    show();
+}
+
+function shuffle(){
+    index = Math.floor(Math.random() * db[category].length);
+    show();
+}
+
+window.onload = () => show();
+</script>
+</body>
+</html>
